@@ -13,9 +13,9 @@
   <!-- PWA Manifest -->
   <link rel="manifest" href="manifest.json" />
 
-  <!-- Inline SVG App Icon (Black Round Circle with White Rupee Symbol) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%23000000'/%3E%3Ctext x='64' y='66' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,-apple-system,sans-serif' font-size='74' font-weight='700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%23000000'/%3E%3Ctext x='64' y='66' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,-apple-system,sans-serif' font-size='74' font-weight='700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <!-- Inline SVG App Icon (Black Round Circle with Centered White Rupee Symbol) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%23000000'/%3E%3Ctext x='62' y='64' dy='0.36em' text-anchor='middle' fill='%23ffffff' font-family='system-ui,-apple-system,sans-serif' font-size='52' font-weight='600'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%23000000'/%3E%3Ctext x='62' y='64' dy='0.36em' text-anchor='middle' fill='%23ffffff' font-family='system-ui,-apple-system,sans-serif' font-size='52' font-weight='600'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -527,6 +527,8 @@
         '#ef4444', '#ec4899', '#eab308', '#14b8a6',
         '#6366f1', '#64748b'
       ];
+
+      const PERIOD_ORDER = ['day', 'week', 'month'];
 
       // ---------------------------------------------------------
       // APPLICATION STATE
@@ -1676,6 +1678,61 @@
             executeCategoryDelete(purgeDelBtn.dataset.confirmPurgeDelete, null);
           }
         });
+
+        // Swipe left/right anywhere on the main screen to switch Day / Week / Month
+        bindSwipeNavigation();
+      }
+
+      function bindSwipeNavigation() {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let isTrackingSwipe = false;
+
+        const isAnyModalOpen = () =>
+          ['addExpenseModal', 'categoryDetailModal', 'categoryManagerModal', 'dataModal'].some(
+            (id) => !document.getElementById(id).classList.contains('hidden')
+          );
+
+        document.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1 || isAnyModalOpen()) {
+            isTrackingSwipe = false;
+            return;
+          }
+
+          // Ignore swipes starting on form fields or the chart canvas
+          if (e.target.closest('input, select, textarea, canvas')) {
+            isTrackingSwipe = false;
+            return;
+          }
+
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          isTrackingSwipe = true;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+          if (!isTrackingSwipe || e.changedTouches.length !== 1) return;
+          isTrackingSwipe = false;
+
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+
+          // Require a clear horizontal swipe so normal vertical scrolling doesn't trigger it
+          if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+          const currentIdx = PERIOD_ORDER.indexOf(state.period);
+          if (currentIdx === -1) return;
+
+          if (dx < 0 && currentIdx < PERIOD_ORDER.length - 1) {
+            // Swipe left: Day -> Week -> Month
+            state.period = PERIOD_ORDER[currentIdx + 1];
+            renderAll();
+          } else if (dx > 0 && currentIdx > 0) {
+            // Swipe right: Month -> Week -> Day
+            state.period = PERIOD_ORDER[currentIdx - 1];
+            renderAll();
+          }
+        }, { passive: true });
       }
 
       // ---------------------------------------------------------
@@ -1685,6 +1742,11 @@
         loadData();
         bindEvents();
         renderAll();
+
+        // Register minimal service worker so Chrome can install as a standalone app (removes Chrome badge)
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
       });
     })();
   </script>
