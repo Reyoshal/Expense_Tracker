@@ -77,34 +77,84 @@
     .animate-slide-up {
       animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+
+    /* Smooth horizontal page-switch animations */
+    @keyframes pageSlideLeft {
+      from {
+        opacity: 0.35;
+        transform: translateX(36px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes pageSlideRight {
+      from {
+        opacity: 0.35;
+        transform: translateX(-36px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .page-slide-left {
+      animation: pageSlideLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .page-slide-right {
+      animation: pageSlideRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Subtle slide animation for chart box switch */
+    @keyframes chartFadeSlideLeft {
+      from {
+        opacity: 0.25;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes chartFadeSlideRight {
+      from {
+        opacity: 0.25;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .chart-slide-left {
+      animation: chartFadeSlideLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .chart-slide-right {
+      animation: chartFadeSlideRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Distinct visual themes for each timeframe hero card */
+    #heroCard {
+      transition: background 0.32s ease, box-shadow 0.32s ease;
+    }
+    #heroCard.theme-day {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+    #heroCard.theme-week {
+      background: linear-gradient(135deg, #0f2942 0%, #1e3a5f 100%);
+    }
+    #heroCard.theme-month {
+      background: linear-gradient(135deg, #1b2248 0%, #312e81 100%);
+    }
+    #heroCard.theme-year {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+    }
   </style>
 </head>
-<body class="text-slate-900 min-h-screen antialiased selection:bg-slate-900 selection:text-white">
-
-  <!-- Main Mobile-First Container -->
-  <div class="max-w-md mx-auto min-h-screen flex flex-col px-4 pt-5 pb-28">
-
-    <!-- Top Header -->
-    <header class="flex items-center justify-between mb-4">
-      <div>
-        <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Expenses</h1>
-        <p id="periodSubtitle" class="text-xs font-medium text-slate-500 mt-0.5">Today</p>
-      </div>
-      <button
-        id="openDataModalBtn"
-        type="button"
-        title="Backup, Restore & Export Data"
-        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 transition shadow-sm"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-        </svg>
-        Data
-      </button>
-    </header>
-
-    <!-- Timeframe Segmented Switch (Day | Week | Month) -->
-    <section aria-label="Timeframe Selector" class="bg-slate-200/75 p-1 rounded-2xl grid grid-cols-3 gap-1 mb-4">
+<body class="text-slate-900 min-h-screen antialiased selection:bg-slate-900 selection:text-white overflow-x-hidden">
+    <!-- Timeframe Segmented Switch (Day | Week | Month | Year) -->
+    <section aria-label="Timeframe Selector" class="bg-slate-200/75 p-1 rounded-2xl grid grid-cols-4 gap-1 mb-4">
       <button type="button" data-period="day" class="period-btn py-2 text-xs font-semibold rounded-xl transition-all duration-200">
         Day
       </button>
@@ -114,46 +164,105 @@
       <button type="button" data-period="month" class="period-btn py-2 text-xs font-semibold rounded-xl transition-all duration-200">
         Month
       </button>
+      <button type="button" data-period="year" class="period-btn py-2 text-xs font-semibold rounded-xl transition-all duration-200">
+        Year
+      </button>
     </section>
 
-    <!-- Total Spending Hero Card + 3-Stat Strip -->
-    <section class="bg-slate-900 text-white rounded-3xl p-5 shadow-soft mb-5 relative overflow-hidden">
+    <!-- Animated Page Content Wrapper (Hero + Chart + Categories) -->
+    <div id="pageContent" class="flex-1 flex flex-col">
+
+    <!-- Total Spending Hero Card + 4-Stat Strip -->
+    <section id="heroCard" class="theme-day text-white rounded-3xl p-5 shadow-soft mb-5 relative overflow-hidden">
       <!-- Subtle decorative glow -->
-      <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/5 blur-2xl"></div>
+      <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/10 blur-2xl"></div>
 
       <div class="relative z-10">
         <div class="flex items-center justify-between">
-          <span id="heroLabel" class="text-xs font-medium uppercase tracking-wider text-slate-400">Today's Spending</span>
-          <span id="heroCount" class="text-[11px] font-medium text-slate-300 bg-white/10 px-2.5 py-0.5 rounded-full">0 entries</span>
+          <span id="heroLabel" class="text-xs font-medium uppercase tracking-wider text-white/70">Today's Spending</span>
+          <span id="heroCount" class="text-[11px] font-medium text-white/90 bg-white/15 px-2.5 py-0.5 rounded-full">0 entries</span>
         </div>
 
         <div id="heroTotal" class="text-4xl font-extrabold tracking-tight mt-2 mb-5">₹0</div>
 
-        <!-- Compact 3-Stat Strip: Today | This Week (Mon-Sun) | This Month -->
-        <div class="grid grid-cols-3 gap-2 pt-4 border-t border-white/10">
-          <button type="button" data-quick-period="day" class="text-left rounded-xl p-2 -m-1 hover:bg-white/5 transition">
-            <div class="text-[11px] font-medium text-slate-400">Today</div>
-            <div id="statDay" class="text-sm font-bold text-white mt-0.5 truncate">₹0</div>
+        <!-- Compact 4-Stat Strip: Day | Week | Month | Year -->
+        <div class="grid grid-cols-4 gap-1.5 pt-4 border-t border-white/15">
+          <button type="button" data-quick-period="day" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
+            <div class="text-[10px] font-medium text-white/65">Today</div>
+            <div id="statDay" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
           </button>
-          <button type="button" data-quick-period="week" class="text-left rounded-xl p-2 -m-1 hover:bg-white/5 transition">
-            <div class="text-[11px] font-medium text-slate-400">Week <span class="text-[10px] text-slate-500">(Mon–Sun)</span></div>
-            <div id="statWeek" class="text-sm font-bold text-white mt-0.5 truncate">₹0</div>
+          <button type="button" data-quick-period="week" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
+            <div class="text-[10px] font-medium text-white/65">Week</div>
+            <div id="statWeek" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
           </button>
-          <button type="button" data-quick-period="month" class="text-left rounded-xl p-2 -m-1 hover:bg-white/5 transition">
-            <div class="text-[11px] font-medium text-slate-400">This Month</div>
-            <div id="statMonth" class="text-sm font-bold text-white mt-0.5 truncate">₹0</div>
+          <button type="button" data-quick-period="month" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
+            <div class="text-[10px] font-medium text-white/65">Month</div>
+            <div id="statMonth" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
+          </button>
+          <button type="button" data-quick-period="year" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
+            <div class="text-[10px] font-medium text-white/65">Year</div>
+            <div id="statYear" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Chart Card -->
-    <section class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 mb-5">
+    <!-- Interactive Chart Card (Swipe left/right here to toggle Breakdown / Over Time) -->
+    <section id="spendingOverviewCard" class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 mb-5 overflow-hidden touch-pan-y">
       <div class="flex items-center justify-between mb-3">
         <div>
           <h2 class="text-sm font-bold text-slate-900">Spending Overview</h2>
-          <p id="chartSubtitle" class="text-[11px] text-slate-500">By category</p>
+          <p id="chartSubtitle" class="text-[11px] text-slate-500">By category • Swipe to switch</p>
         </div>
+        <!-- Doughnut / Bar Pill Toggle -->
+        <div class="bg-slate-100 p-0.5 rounded-xl inline-flex items-center">
+          <button type="button" data-chart-type="doughnut" class="chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">
+            Breakdown
+          </button>
+          <button type="button" data-chart-type="bar" class="chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">
+            Over Time
+          </button>
+        </div>
+      </div>
+
+      <!-- Chart Swipe Body -->
+      <div id="chartSwipeBody">
+        <!-- Chart Canvas Container -->
+        <div id="chartContainer" class="relative h-52 w-full flex items-center justify-center">
+          <canvas id="spendingChart"></canvas>
+        </div>
+
+        <!-- Friendly Empty State when ₹0 -->
+        <div id="chartEmptyState" class="hidden h-44 flex flex-col items-center justify-center text-center px-4">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl mb-2">✨</div>
+          <p class="text-sm font-semibold text-slate-700">No spending yet</p>
+          <p class="text-xs text-slate-400 mt-0.5">Tap the <span class="font-bold text-slate-600">+</span> button below to log your first expense.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="flex-1">
+      <div class="flex items-center justify-between mb-3 px-0.5">
+        <h2 class="text-sm font-bold text-slate-900">Categories</h2>
+        <button
+          id="openCategoryManagerBtn"
+          type="button"
+          class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl active:scale-95 transition shadow-sm"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          Manage Categories
+        </button>
+      </div>
+
+      <!-- Dynamic Category Cards List -->
+      <div id="categoryList" class="space-y-2.5"></div>
+    </section>
+
+    </div><!-- /#pageContent -->
+  </div>
         <!-- Doughnut / Bar Pill Toggle -->
         <div class="bg-slate-100 p-0.5 rounded-xl inline-flex items-center">
           <button type="button" data-chart-type="doughnut" class="chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">
@@ -528,7 +637,7 @@
         '#6366f1', '#64748b'
       ];
 
-      const PERIOD_ORDER = ['day', 'week', 'month'];
+      const PERIOD_ORDER = ['day', 'week', 'month', 'year'];
 
       // ---------------------------------------------------------
       // APPLICATION STATE
@@ -536,7 +645,7 @@
       let state = {
         categories: [],
         expenses: [],
-        period: 'day',          // 'day' | 'week' | 'month'
+        period: 'day',          // 'day' | 'week' | 'month' | 'year'
         chartType: 'doughnut',  // 'doughnut' | 'bar'
         selectedExpenseCatId: null,
         detailCatId: null,
@@ -607,6 +716,9 @@
         if (period === 'month') {
           return expense.date.slice(0, 7) === todayStr.slice(0, 7);
         }
+        if (period === 'year') {
+          return expense.date.slice(0, 4) === todayStr.slice(0, 4);
+        }
         return true;
       }
 
@@ -628,85 +740,34 @@
       }
 
       // ---------------------------------------------------------
-      // STORAGE PERSISTENCE
+      // ANIMATION HELPERS
       // ---------------------------------------------------------
-      function loadData() {
-        try {
-          let savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
-          let savedExps = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+      function switchPeriod(newPeriod) {
+        if (newPeriod === state.period) return;
+        const oldIdx = PERIOD_ORDER.indexOf(state.period);
+        const newIdx = PERIOD_ORDER.indexOf(newPeriod);
+        const direction = newIdx > oldIdx ? 'left' : 'right';
 
-          // Automatically migrate from legacy keys if present
-          if (!savedCats) {
-            const legacyCats = localStorage.getItem(LEGACY_STORAGE_KEYS.CATEGORIES);
-            if (legacyCats) {
-              savedCats = legacyCats;
-              localStorage.setItem(STORAGE_KEYS.CATEGORIES, legacyCats);
-            }
-          }
-          if (!savedExps) {
-            const legacyExps = localStorage.getItem(LEGACY_STORAGE_KEYS.EXPENSES);
-            if (legacyExps) {
-              savedExps = legacyExps;
-              localStorage.setItem(STORAGE_KEYS.EXPENSES, legacyExps);
-            }
-          }
+        state.period = newPeriod;
+        renderAll();
 
-          if (savedCats) {
-            const parsedCats = JSON.parse(savedCats);
-            state.categories = Array.isArray(parsedCats) && parsedCats.length > 0
-              ? parsedCats
-              : [...DEFAULT_CATEGORIES];
-          } else {
-            state.categories = [...DEFAULT_CATEGORIES];
-            saveCategories();
-          }
-
-          if (savedExps) {
-            const parsedExps = JSON.parse(savedExps);
-            state.expenses = Array.isArray(parsedExps) ? parsedExps : [];
-          } else {
-            state.expenses = [];
-          }
-        } catch (err) {
-          console.error('Failed to load from localStorage:', err);
-          state.categories = [...DEFAULT_CATEGORIES];
-          state.expenses = [];
-        }
+        const pageEl = document.getElementById('pageContent');
+        pageEl.classList.remove('page-slide-left', 'page-slide-right');
+        void pageEl.offsetWidth; // Force reflow to restart animation
+        pageEl.classList.add(direction === 'left' ? 'page-slide-left' : 'page-slide-right');
       }
 
-      function saveCategories() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
-        } catch (err) {
-          console.error('Failed to save categories:', err);
-          showToast('Could not save categories');
-        }
-      }
+      function switchChartType(newType) {
+        if (newType === state.chartType) return;
+        const direction = newType === 'bar' ? 'left' : 'right';
 
-      function saveExpenses() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(state.expenses));
-        } catch (err) {
-          console.error('Failed to save expenses:', err);
-          showToast('Could not save expenses');
-        }
-      }
+        state.chartType = newType;
+        renderChart();
 
-      // ---------------------------------------------------------
-      // TOAST FEEDBACK
-      // ---------------------------------------------------------
-      function showToast(message) {
-        const toast = document.getElementById('toast');
-        const toastMsg = document.getElementById('toastMessage');
-        toastMsg.textContent = message;
-        toast.classList.remove('opacity-0');
-        toast.classList.add('opacity-100');
-
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.remove('opacity-100');
-          toast.classList.add('opacity-0');
-        }, 2200);
+        const bodyEl = document.getElementById('chartSwipeBody');
+        bodyEl.classList.remove('chart-slide-left', 'chart-slide-right');
+        void bodyEl.offsetWidth;
+        bodyEl.classList.add(direction === 'left' ? 'chart-slide-left' : 'chart-slide-right');
       }
 
       // ---------------------------------------------------------
@@ -740,10 +801,61 @@
           const mStr = monday.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
           const sStr = sunday.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
           subtitleEl.textContent = `This Week (${mStr} – ${sStr})`;
-        } else {
+        } else if (state.period === 'month') {
           subtitleEl.textContent = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+        } else {
+          subtitleEl.textContent = `Year ${now.getFullYear()}`;
         }
       }
+
+      function renderHeroAndStats() {
+        const heroCard = document.getElementById('heroCard');
+        heroCard.classList.remove('theme-day', 'theme-week', 'theme-month', 'theme-year');
+        heroCard.classList.add(`theme-${state.period}`);
+
+        const dayExps = state.expenses.filter((e) => isInPeriod(e, 'day'));
+        const weekExps = state.expenses.filter((e) => isInPeriod(e, 'week'));
+        const monthExps = state.expenses.filter((e) => isInPeriod(e, 'month'));
+        const yearExps = state.expenses.filter((e) => isInPeriod(e, 'year'));
+
+        const dayTotal = dayExps.reduce((sum, e) => sum + e.amount, 0);
+        const weekTotal = weekExps.reduce((sum, e) => sum + e.amount, 0);
+        const monthTotal = monthExps.reduce((sum, e) => sum + e.amount, 0);
+        const yearTotal = yearExps.reduce((sum, e) => sum + e.amount, 0);
+
+        document.getElementById('statDay').textContent = formatINR(dayTotal);
+        document.getElementById('statWeek').textContent = formatINR(weekTotal);
+        document.getElementById('statMonth').textContent = formatINR(monthTotal);
+        document.getElementById('statYear').textContent = formatINR(yearTotal);
+
+        const expsMap = { day: dayExps, week: weekExps, month: monthExps, year: yearExps };
+        const totalsMap = { day: dayTotal, week: weekTotal, month: monthTotal, year: yearTotal };
+        const labels = {
+          day: "Today's Spending",
+          week: "This Week's Spending",
+          month: "This Month's Spending",
+          year: "This Year's Spending",
+        };
+
+        const activeExps = expsMap[state.period];
+        const activeTotal = totalsMap[state.period];
+
+        document.getElementById('heroLabel').textContent = labels[state.period];
+        document.getElementById('heroTotal').textContent = formatINR(activeTotal);
+        document.getElementById('heroCount').textContent = `${activeExps.length} ${activeExps.length === 1 ? 'entry' : 'entries'}`;
+      }
+
+      function renderChart() {
+        // Update chart type toggle buttons
+        document.querySelectorAll('.chart-type-btn').forEach((btn) => {
+          const active = btn.dataset.chartType === state.chartType;
+          btn.className = active
+            ? 'chart-type-btn px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white text-slate-900 shadow-xs transition'
+            : 'chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-500 hover:text-slate-800 transition';
+        });
+
+        const subtitleEl = document.getElementById('chartSubtitle');
+        subtitleEl.textContent = state.chartType === 'doughnut' ? 'By category • Swipe to switch' : 'Over time • Swipe to switch';
 
       function renderHeroAndStats() {
         const dayExps = state.expenses.filter((e) => isInPeriod(e, 'day'));
@@ -873,24 +985,7 @@
             filtered.forEach((e) => {
               const hr = e.createdAt ? new Date(e.createdAt).getHours() : 12;
               const bucket = Math.min(5, Math.floor(hr / 4));
-              dataPoints[bucket] += e.amount;
-            });
-          } else if (state.period === 'week') {
-            // Mon - Sun
-            const { monday } = getCurrentWeekBounds();
-            const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-            const dateKeys = [];
-            for (let i = 0; i < 7; i++) {
-              const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-              dateKeys.push(toLocalDateStr(d));
-              labels.push(dayNames[i]);
-              dataPoints.push(0);
-            }
-            filtered.forEach((e) => {
-              const idx = dateKeys.indexOf(e.date);
-              if (idx !== -1) dataPoints[idx] += e.amount;
-            });
-          } else {
+          } else if (state.period === 'month') {
             // Month: daily bars 1..daysInMonth
             const now = new Date();
             const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -904,7 +999,24 @@
                 dataPoints[dayNum - 1] += e.amount;
               }
             });
+          } else {
+            // Year: monthly bars Jan..Dec
+            labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            dataPoints = new Array(12).fill(0);
+            filtered.forEach((e) => {
+              const monthIdx = Number(e.date.slice(5, 7)) - 1;
+              if (monthIdx >= 0 && monthIdx < 12) {
+                dataPoints[monthIdx] += e.amount;
+              }
+            });
           }
+
+          const barColors = {
+            day: '#0f172a',
+            week: '#1e3a5f',
+            month: '#312e81',
+            year: '#0f766e',
+          };
 
           spendingChartInstance = new Chart(ctx, {
             type: 'bar',
@@ -912,7 +1024,7 @@
               labels,
               datasets: [{
                 data: dataPoints,
-                backgroundColor: '#0f172a',
+                backgroundColor: barColors[state.period] || '#0f172a',
                 borderRadius: 6,
                 maxBarThickness: 24,
               }],
@@ -1117,7 +1229,7 @@
 
         document.getElementById('detailCatName').textContent = cat.name;
 
-        const periodLabels = { day: 'Today', week: 'This Week', month: 'This Month' };
+        const periodLabels = { day: 'Today', week: 'This Week', month: 'This Month', year: 'This Year' };
         const periodBtn = document.getElementById('detailScopePeriodBtn');
         const allBtn = document.getElementById('detailScopeAllBtn');
 
@@ -1550,8 +1662,21 @@
         // Period switcher
         document.querySelectorAll('.period-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            state.period = btn.dataset.period;
-            renderAll();
+            switchPeriod(btn.dataset.period);
+          });
+        });
+
+        // Quick-tap on the 4-stat strip inside hero card
+        document.querySelectorAll('[data-quick-period]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchPeriod(btn.dataset.quickPeriod);
+          });
+        });
+
+        // Chart type switcher
+        document.querySelectorAll('.chart-type-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchChartType(btn.dataset.chartType);
           });
         });
 
@@ -1687,6 +1812,7 @@
         let touchStartX = 0;
         let touchStartY = 0;
         let isTrackingSwipe = false;
+        let swipeTarget = 'page'; // 'chart' | 'page'
 
         const isAnyModalOpen = () =>
           ['addExpenseModal', 'categoryDetailModal', 'categoryManagerModal', 'dataModal'].some(
@@ -1699,11 +1825,14 @@
             return;
           }
 
-          // Ignore swipes starting on form fields or the chart canvas
-          if (e.target.closest('input, select, textarea, canvas')) {
+          // Ignore swipes starting on form fields
+          if (e.target.closest('input, select, textarea')) {
             isTrackingSwipe = false;
             return;
           }
+
+          // Swipe inside the Spending Overview card switches Breakdown <-> Over Time
+          swipeTarget = e.target.closest('#spendingOverviewCard') ? 'chart' : 'page';
 
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
@@ -1718,19 +1847,28 @@
           const dy = e.changedTouches[0].clientY - touchStartY;
 
           // Require a clear horizontal swipe so normal vertical scrolling doesn't trigger it
-          if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+          if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+
+          if (swipeTarget === 'chart') {
+            if (dx < 0 && state.chartType === 'doughnut') {
+              // Swipe left: Breakdown -> Over Time
+              switchChartType('bar');
+            } else if (dx > 0 && state.chartType === 'bar') {
+              // Swipe right: Over Time -> Breakdown
+              switchChartType('doughnut');
+            }
+            return;
+          }
 
           const currentIdx = PERIOD_ORDER.indexOf(state.period);
           if (currentIdx === -1) return;
 
           if (dx < 0 && currentIdx < PERIOD_ORDER.length - 1) {
-            // Swipe left: Day -> Week -> Month
-            state.period = PERIOD_ORDER[currentIdx + 1];
-            renderAll();
+            // Swipe left: Day -> Week -> Month -> Year
+            switchPeriod(PERIOD_ORDER[currentIdx + 1]);
           } else if (dx > 0 && currentIdx > 0) {
-            // Swipe right: Month -> Week -> Day
-            state.period = PERIOD_ORDER[currentIdx - 1];
-            renderAll();
+            // Swipe right: Year -> Month -> Week -> Day
+            switchPeriod(PERIOD_ORDER[currentIdx - 1]);
           }
         }, { passive: true });
       }
