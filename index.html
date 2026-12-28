@@ -3,14 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Expenses" />
   <title>Simple Expense Tracker</title>
 
-  <!-- Inline SVG App Icon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='34' font-weight='700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Inline SVG App Icon (Black Round Circle with White Rupee Symbol) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%23000000'/%3E%3Ctext x='64' y='66' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,-apple-system,sans-serif' font-size='74' font-weight='700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%23000000'/%3E%3Ctext x='64' y='66' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='system-ui,-apple-system,sans-serif' font-size='74' font-weight='700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -86,15 +91,15 @@
         <p id="periodSubtitle" class="text-xs font-medium text-slate-500 mt-0.5">Today</p>
       </div>
       <button
-        id="exportCsvBtn"
+        id="openDataModalBtn"
         type="button"
-        title="Export all expenses as CSV"
+        title="Backup, Restore & Export Data"
         class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 transition shadow-sm"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
         </svg>
-        Export CSV
+        Data
       </button>
     </header>
 
@@ -386,6 +391,101 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 4: DATA & BACKUP (JSON BACKUP / RESTORE / CSV)      -->
+  <!-- ========================================================= -->
+  <div id="dataModal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs">
+    <div class="modal-overlay absolute inset-0" data-close-modal="dataModal"></div>
+    <div class="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 safe-bottom shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Data & Backup</h3>
+          <p class="text-xs text-slate-500 mt-0.5">All data stays locally on this device</p>
+        </div>
+        <button type="button" data-close-modal="dataModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Backup JSON -->
+        <button
+          id="backupJsonBtn"
+          type="button"
+          class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.99] transition text-left shadow-sm"
+        >
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold">Backup Data (.json)</div>
+            <div class="text-[11px] text-slate-300">Save expenses & categories for restoring later</div>
+          </div>
+        </button>
+
+        <!-- Restore JSON -->
+        <label
+          for="restoreJsonInput"
+          class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 hover:bg-slate-100 active:scale-[0.99] transition cursor-pointer"
+        >
+          <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 text-slate-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 12l-4-4m0 0l-4 4m4-4v12" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold">Restore Data (.json)</div>
+            <div class="text-[11px] text-slate-500">Pick a previous backup file to restore</div>
+          </div>
+          <input id="restoreJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <!-- Inline Restore Confirmation Box (no native confirm()) -->
+        <div id="restoreConfirmBox" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
+          <div class="text-xs font-bold text-amber-900" id="restoreConfirmTitle">Restore backup?</div>
+          <p class="text-[11px] text-amber-800" id="restoreConfirmDetails"></p>
+          <div class="flex items-center justify-end gap-2">
+            <button
+              id="cancelRestoreBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-white border border-amber-200 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition"
+            >
+              Cancel
+            </button>
+            <button
+              id="confirmRestoreBtn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition"
+            >
+              Restore & Replace
+            </button>
+          </div>
+        </div>
+
+        <!-- Export CSV -->
+        <button
+          id="exportCsvBtn"
+          type="button"
+          class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-900 hover:bg-slate-50 active:scale-[0.99] transition text-left"
+        >
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0 text-emerald-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold">Export CSV</div>
+            <div class="text-[11px] text-slate-500">Download spreadsheet for Excel or Python</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
     <div id="toastMessage" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
@@ -402,19 +502,24 @@
       // CONSTANTS & STORAGE KEYS
       // ---------------------------------------------------------
       const STORAGE_KEYS = {
+        CATEGORIES: 'expense_tracker_categories_v1',
+        EXPENSES: 'expense_tracker_expenses_v1',
+      };
+
+      const LEGACY_STORAGE_KEYS = {
         CATEGORIES: 'simple_expense_tracker_categories_v1',
         EXPENSES: 'simple_expense_tracker_expenses_v1',
       };
 
       const DEFAULT_CATEGORIES = [
-        { id: 'cat_food', name: 'Food', emoji: '🍽️', color: '#f97316' },
-        { id: 'cat_travel', name: 'Travel', emoji: '🚌', color: '#3b82f6' },
+        { id: 'cat_food', name: 'Food', emoji: '🍔', color: '#f97316' },
+        { id: 'cat_travel', name: 'Travel', emoji: '🚗', color: '#3b82f6' },
         { id: 'cat_misc', name: 'Miscellaneous', emoji: '📦', color: '#8b5cf6' },
       ];
 
       const EMOJI_OPTIONS = [
-        '🍽️', '🚌', '📦', '☕', '🛒', '🏠', '💡', '📱',
-        '🎬', '🏥', '👕', '🎁', '📚', '⛽', '🏋️', '✈️'
+        '🍔', '🚗', '📦', '⚽', '🍿', '🍟', '👥', '👨‍👩‍👧‍👦',
+        '☕', '🛍️', '💡', '💊', '🎬', '📚', '🏋️', '🏠'
       ];
 
       const COLOR_OPTIONS = [
@@ -437,6 +542,7 @@
         formEmoji: EMOJI_OPTIONS[0],
         formColor: COLOR_OPTIONS[0],
         pendingDeleteCatId: null, // Inline confirmation state for deleting category
+        pendingRestoreData: null, // Validated JSON awaiting user confirmation
       };
 
       let spendingChartInstance = null;
@@ -524,8 +630,24 @@
       // ---------------------------------------------------------
       function loadData() {
         try {
-          const savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
-          const savedExps = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+          let savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+          let savedExps = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+
+          // Automatically migrate from legacy keys if present
+          if (!savedCats) {
+            const legacyCats = localStorage.getItem(LEGACY_STORAGE_KEYS.CATEGORIES);
+            if (legacyCats) {
+              savedCats = legacyCats;
+              localStorage.setItem(STORAGE_KEYS.CATEGORIES, legacyCats);
+            }
+          }
+          if (!savedExps) {
+            const legacyExps = localStorage.getItem(LEGACY_STORAGE_KEYS.EXPENSES);
+            if (legacyExps) {
+              savedExps = legacyExps;
+              localStorage.setItem(STORAGE_KEYS.EXPENSES, legacyExps);
+            }
+          }
 
           if (savedCats) {
             const parsedCats = JSON.parse(savedCats);
@@ -884,7 +1006,7 @@
 
       function closeModal(id) {
         document.getElementById(id).classList.add('hidden');
-        const anyOpen = ['addExpenseModal', 'categoryDetailModal', 'categoryManagerModal'].some(
+        const anyOpen = ['addExpenseModal', 'categoryDetailModal', 'categoryManagerModal', 'dataModal'].some(
           (mId) => !document.getElementById(mId).classList.contains('hidden')
         );
         if (!anyOpen) {
@@ -1323,6 +1445,103 @@
       }
 
       // ---------------------------------------------------------
+      // JSON BACKUP & RESTORE
+      // ---------------------------------------------------------
+      function openDataModal() {
+        clearPendingRestore();
+        openModal('dataModal');
+      }
+
+      function clearPendingRestore() {
+        state.pendingRestoreData = null;
+        const input = document.getElementById('restoreJsonInput');
+        if (input) input.value = '';
+        const box = document.getElementById('restoreConfirmBox');
+        if (box) box.classList.add('hidden');
+      }
+
+      function backupToJSON() {
+        const payload = {
+          app: 'SimpleExpenseTracker',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          categories: state.categories,
+          expenses: state.expenses,
+        };
+
+        const jsonContent = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `expense_backup_${getTodayStr()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast('JSON backup saved');
+      }
+
+      function handleRestoreFileSelect(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+
+            // Validate required structure
+            const hasValidCategories = Array.isArray(parsed.categories) && parsed.categories.length > 0 &&
+              parsed.categories.every((c) => c && typeof c.id === 'string' && typeof c.name === 'string');
+            const hasValidExpenses = Array.isArray(parsed.expenses) &&
+              parsed.expenses.every((ex) => ex && typeof ex.id === 'string' && typeof ex.amount === 'number' && typeof ex.date === 'string');
+
+            if (!hasValidCategories || !hasValidExpenses) {
+              clearPendingRestore();
+              showToast('Invalid backup file format');
+              return;
+            }
+
+            state.pendingRestoreData = {
+              categories: parsed.categories,
+              expenses: parsed.expenses,
+            };
+
+            document.getElementById('restoreConfirmTitle').textContent = 'Restore this backup?';
+            document.getElementById('restoreConfirmDetails').textContent =
+              `This will replace your current data with ${parsed.categories.length} categories and ${parsed.expenses.length} expenses.`;
+            document.getElementById('restoreConfirmBox').classList.remove('hidden');
+          } catch (err) {
+            console.error('Restore parse error:', err);
+            clearPendingRestore();
+            showToast('Could not read JSON file');
+          }
+        };
+        reader.onerror = () => {
+          clearPendingRestore();
+          showToast('Error reading file');
+        };
+        reader.readAsText(file);
+      }
+
+      function confirmRestoreData() {
+        if (!state.pendingRestoreData) return;
+
+        state.categories = state.pendingRestoreData.categories;
+        state.expenses = state.pendingRestoreData.expenses;
+        saveCategories();
+        saveExpenses();
+
+        clearPendingRestore();
+        closeModal('dataModal');
+        renderAll();
+        showToast('Data restored successfully');
+      }
+
+      // ---------------------------------------------------------
       // EVENT LISTENERS
       // ---------------------------------------------------------
       function bindEvents() {
@@ -1350,7 +1569,12 @@
           });
         });
 
-        // Header CSV Export
+        // Data & Backup modal
+        document.getElementById('openDataModalBtn').addEventListener('click', openDataModal);
+        document.getElementById('backupJsonBtn').addEventListener('click', backupToJSON);
+        document.getElementById('restoreJsonInput').addEventListener('change', handleRestoreFileSelect);
+        document.getElementById('cancelRestoreBtn').addEventListener('click', clearPendingRestore);
+        document.getElementById('confirmRestoreBtn').addEventListener('click', confirmRestoreData);
         document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
 
         // Open Add Expense Modal
