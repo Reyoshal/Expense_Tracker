@@ -13,7 +13,7 @@
   <!-- PWA Manifest -->
   <link rel="manifest" href="manifest.json" />
 
-  <!-- Inline SVG App Icon (Black Round Circle with Centered White Rupee Symbol) -->
+  <!-- Fallback SVG App Icons (Black Circle with Centered White Rupee Symbol) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%23000000'/%3E%3Ctext x='62' y='64' dy='0.36em' text-anchor='middle' fill='%23ffffff' font-family='system-ui,-apple-system,sans-serif' font-size='52' font-weight='600'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%23000000'/%3E%3Ctext x='62' y='64' dy='0.36em' text-anchor='middle' fill='%23ffffff' font-family='system-ui,-apple-system,sans-serif' font-size='52' font-weight='600'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
 
@@ -47,9 +47,16 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.35s ease;
     }
 
-    /* Hide scrollbar cleanly inside horizontal/vertical lists */
+    /* Subtle page background tint per timeframe so each view feels distinct */
+    body.bg-theme-day { background-color: #f8fafc; }
+    body.bg-theme-week { background-color: #f4f7fb; }
+    body.bg-theme-month { background-color: #f5f5fc; }
+    body.bg-theme-year { background-color: #f2faf7; }
+
+    /* Hide scrollbars cleanly */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -58,12 +65,12 @@
       scrollbar-width: none;
     }
 
-    /* Safe-area padding for notched mobile devices */
+    /* Safe-area bottom padding for notched phones */
     .safe-bottom {
       padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
     }
 
-    /* Slide-up animation for bottom sheets */
+    /* Bottom sheet slide-up animation */
     @keyframes slideUp {
       from {
         transform: translateY(24px);
@@ -81,8 +88,8 @@
     /* Smooth horizontal page-switch animations */
     @keyframes pageSlideLeft {
       from {
-        opacity: 0.35;
-        transform: translateX(36px);
+        opacity: 0.3;
+        transform: translateX(40px);
       }
       to {
         opacity: 1;
@@ -91,8 +98,8 @@
     }
     @keyframes pageSlideRight {
       from {
-        opacity: 0.35;
-        transform: translateX(-36px);
+        opacity: 0.3;
+        transform: translateX(-40px);
       }
       to {
         opacity: 1;
@@ -100,27 +107,27 @@
       }
     }
     .page-slide-left {
-      animation: pageSlideLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pageSlideLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .page-slide-right {
-      animation: pageSlideRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pageSlideRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Subtle slide animation for chart box switch */
-    @keyframes chartFadeSlideLeft {
+    /* Subtle slide animation for Spending Overview chart toggle */
+    @keyframes chartSlideLeft {
       from {
         opacity: 0.25;
-        transform: translateX(20px);
+        transform: translateX(22px);
       }
       to {
         opacity: 1;
         transform: translateX(0);
       }
     }
-    @keyframes chartFadeSlideRight {
+    @keyframes chartSlideRight {
       from {
         opacity: 0.25;
-        transform: translateX(-20px);
+        transform: translateX(-22px);
       }
       to {
         opacity: 1;
@@ -128,13 +135,13 @@
       }
     }
     .chart-slide-left {
-      animation: chartFadeSlideLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: chartSlideLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .chart-slide-right {
-      animation: chartFadeSlideRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: chartSlideRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Distinct visual themes for each timeframe hero card */
+    /* Distinct hero card themes for Day, Week, Month, Year */
     #heroCard {
       transition: background 0.32s ease, box-shadow 0.32s ease;
     }
@@ -142,17 +149,39 @@
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     }
     #heroCard.theme-week {
-      background: linear-gradient(135deg, #0f2942 0%, #1e3a5f 100%);
+      background: linear-gradient(135deg, #0f2942 0%, #1d4ed8 100%);
     }
     #heroCard.theme-month {
-      background: linear-gradient(135deg, #1b2248 0%, #312e81 100%);
+      background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
     }
     #heroCard.theme-year {
       background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
     }
   </style>
 </head>
-<body class="text-slate-900 min-h-screen antialiased selection:bg-slate-900 selection:text-white overflow-x-hidden">
+<body class="bg-theme-day text-slate-900 min-h-screen antialiased selection:bg-slate-900 selection:text-white overflow-x-hidden">
+
+  <!-- Main Mobile-First App Container -->
+  <div class="max-w-md mx-auto min-h-screen flex flex-col px-4 pt-5 pb-28">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-xl font-extrabold tracking-tight text-slate-900">Expenses</h1>
+        <p id="periodSubtitle" class="text-xs font-medium text-slate-500 mt-0.5">Today</p>
+      </div>
+      <button
+        id="openDataModalBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-xl hover:bg-slate-50 active:scale-95 transition shadow-sm"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+        </svg>
+        Data
+      </button>
+    </header>
+
     <!-- Timeframe Segmented Switch (Day | Week | Month | Year) -->
     <section aria-label="Timeframe Selector" class="bg-slate-200/75 p-1 rounded-2xl grid grid-cols-4 gap-1 mb-4">
       <button type="button" data-period="day" class="period-btn py-2 text-xs font-semibold rounded-xl transition-all duration-200">
@@ -172,141 +201,97 @@
     <!-- Animated Page Content Wrapper (Hero + Chart + Categories) -->
     <div id="pageContent" class="flex-1 flex flex-col">
 
-    <!-- Total Spending Hero Card + 4-Stat Strip -->
-    <section id="heroCard" class="theme-day text-white rounded-3xl p-5 shadow-soft mb-5 relative overflow-hidden">
-      <!-- Subtle decorative glow -->
-      <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/10 blur-2xl"></div>
+      <!-- Total Spending Hero Card + 4-Stat Strip -->
+      <section id="heroCard" class="theme-day text-white rounded-3xl p-5 shadow-soft mb-5 relative overflow-hidden">
+        <!-- Subtle decorative glows -->
+        <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="pointer-events-none absolute -left-8 -bottom-10 w-28 h-28 rounded-full bg-white/5 blur-2xl"></div>
 
-      <div class="relative z-10">
-        <div class="flex items-center justify-between">
-          <span id="heroLabel" class="text-xs font-medium uppercase tracking-wider text-white/70">Today's Spending</span>
-          <span id="heroCount" class="text-[11px] font-medium text-white/90 bg-white/15 px-2.5 py-0.5 rounded-full">0 entries</span>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between">
+            <span id="heroLabel" class="text-xs font-medium uppercase tracking-wider text-white/75">Today's Spending</span>
+            <span id="heroCount" class="text-[11px] font-medium text-white/95 bg-white/15 px-2.5 py-0.5 rounded-full">0 entries</span>
+          </div>
+
+          <div id="heroTotal" class="text-4xl font-extrabold tracking-tight mt-2 mb-5">₹0</div>
+
+          <!-- Compact 4-Stat Strip: Day | Week | Month | Year -->
+          <div class="grid grid-cols-4 gap-1.5 pt-4 border-t border-white/15">
+            <button type="button" data-quick-period="day" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
+              <div class="text-[10px] font-medium text-white/70">Today</div>
+              <div id="statDay" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
+            </button>
+            <button type="button" data-quick-period="week" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
+              <div class="text-[10px] font-medium text-white/70">Week</div>
+              <div id="statWeek" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
+            </button>
+            <button type="button" data-quick-period="month" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
+              <div class="text-[10px] font-medium text-white/70">Month</div>
+              <div id="statMonth" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
+            </button>
+            <button type="button" data-quick-period="year" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
+              <div class="text-[10px] font-medium text-white/70">Year</div>
+              <div id="statYear" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Chart Card (Swipe left/right inside this box to toggle Breakdown / Over Time) -->
+      <section id="spendingOverviewCard" class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 mb-5 overflow-hidden touch-pan-y">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Spending Overview</h2>
+            <p id="chartSubtitle" class="text-[11px] text-slate-500">By category • Swipe here</p>
+          </div>
+          <!-- Doughnut / Bar Pill Toggle -->
+          <div class="bg-slate-100 p-0.5 rounded-xl inline-flex items-center">
+            <button type="button" data-chart-type="doughnut" class="chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">
+              Breakdown
+            </button>
+            <button type="button" data-chart-type="bar" class="chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">
+              Over Time
+            </button>
+          </div>
         </div>
 
-        <div id="heroTotal" class="text-4xl font-extrabold tracking-tight mt-2 mb-5">₹0</div>
+        <!-- Chart Swipe Body -->
+        <div id="chartSwipeBody">
+          <!-- Chart Canvas Container -->
+          <div id="chartContainer" class="relative h-52 w-full flex items-center justify-center">
+            <canvas id="spendingChart"></canvas>
+          </div>
 
-        <!-- Compact 4-Stat Strip: Day | Week | Month | Year -->
-        <div class="grid grid-cols-4 gap-1.5 pt-4 border-t border-white/15">
-          <button type="button" data-quick-period="day" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
-            <div class="text-[10px] font-medium text-white/65">Today</div>
-            <div id="statDay" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
-          </button>
-          <button type="button" data-quick-period="week" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
-            <div class="text-[10px] font-medium text-white/65">Week</div>
-            <div id="statWeek" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
-          </button>
-          <button type="button" data-quick-period="month" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
-            <div class="text-[10px] font-medium text-white/65">Month</div>
-            <div id="statMonth" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
-          </button>
-          <button type="button" data-quick-period="year" class="text-left rounded-xl p-1.5 -m-1 hover:bg-white/10 transition">
-            <div class="text-[10px] font-medium text-white/65">Year</div>
-            <div id="statYear" class="text-xs font-bold text-white mt-0.5 truncate">₹0</div>
+          <!-- Friendly Empty State when ₹0 -->
+          <div id="chartEmptyState" class="hidden h-44 flex flex-col items-center justify-center text-center px-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl mb-2">✨</div>
+            <p class="text-sm font-semibold text-slate-700">No spending yet</p>
+            <p class="text-xs text-slate-400 mt-0.5">Tap the <span class="font-bold text-slate-600">+</span> button below to log your first expense.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories Section -->
+      <section class="flex-1">
+        <div class="flex items-center justify-between mb-3 px-0.5">
+          <h2 class="text-sm font-bold text-slate-900">Categories</h2>
+          <button
+            id="openCategoryManagerBtn"
+            type="button"
+            class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl active:scale-95 transition shadow-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            Manage Categories
           </button>
         </div>
-      </div>
-    </section>
 
-    <!-- Interactive Chart Card (Swipe left/right here to toggle Breakdown / Over Time) -->
-    <section id="spendingOverviewCard" class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 mb-5 overflow-hidden touch-pan-y">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h2 class="text-sm font-bold text-slate-900">Spending Overview</h2>
-          <p id="chartSubtitle" class="text-[11px] text-slate-500">By category • Swipe to switch</p>
-        </div>
-        <!-- Doughnut / Bar Pill Toggle -->
-        <div class="bg-slate-100 p-0.5 rounded-xl inline-flex items-center">
-          <button type="button" data-chart-type="doughnut" class="chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">
-            Breakdown
-          </button>
-          <button type="button" data-chart-type="bar" class="chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">
-            Over Time
-          </button>
-        </div>
-      </div>
-
-      <!-- Chart Swipe Body -->
-      <div id="chartSwipeBody">
-        <!-- Chart Canvas Container -->
-        <div id="chartContainer" class="relative h-52 w-full flex items-center justify-center">
-          <canvas id="spendingChart"></canvas>
-        </div>
-
-        <!-- Friendly Empty State when ₹0 -->
-        <div id="chartEmptyState" class="hidden h-44 flex flex-col items-center justify-center text-center px-4">
-          <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl mb-2">✨</div>
-          <p class="text-sm font-semibold text-slate-700">No spending yet</p>
-          <p class="text-xs text-slate-400 mt-0.5">Tap the <span class="font-bold text-slate-600">+</span> button below to log your first expense.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Categories Section -->
-    <section class="flex-1">
-      <div class="flex items-center justify-between mb-3 px-0.5">
-        <h2 class="text-sm font-bold text-slate-900">Categories</h2>
-        <button
-          id="openCategoryManagerBtn"
-          type="button"
-          class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl active:scale-95 transition shadow-sm"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-          </svg>
-          Manage Categories
-        </button>
-      </div>
-
-      <!-- Dynamic Category Cards List -->
-      <div id="categoryList" class="space-y-2.5"></div>
-    </section>
+        <!-- Dynamic Category Cards List -->
+        <div id="categoryList" class="space-y-2.5"></div>
+      </section>
 
     </div><!-- /#pageContent -->
-  </div>
-        <!-- Doughnut / Bar Pill Toggle -->
-        <div class="bg-slate-100 p-0.5 rounded-xl inline-flex items-center">
-          <button type="button" data-chart-type="doughnut" class="chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">
-            Breakdown
-          </button>
-          <button type="button" data-chart-type="bar" class="chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg transition">
-            Over Time
-          </button>
-        </div>
-      </div>
-
-      <!-- Chart Canvas Container -->
-      <div id="chartContainer" class="relative h-52 w-full flex items-center justify-center">
-        <canvas id="spendingChart"></canvas>
-      </div>
-
-      <!-- Friendly Empty State when ₹0 -->
-      <div id="chartEmptyState" class="hidden h-44 flex flex-col items-center justify-center text-center px-4">
-        <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl mb-2">✨</div>
-        <p class="text-sm font-semibold text-slate-700">No spending yet</p>
-        <p class="text-xs text-slate-400 mt-0.5">Tap the <span class="font-bold text-slate-600">+</span> button below to log your first expense.</p>
-      </div>
-    </section>
-
-    <!-- Categories Section -->
-    <section class="flex-1">
-      <div class="flex items-center justify-between mb-3 px-0.5">
-        <h2 class="text-sm font-bold text-slate-900">Categories</h2>
-        <button
-          id="openCategoryManagerBtn"
-          type="button"
-          class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl active:scale-95 transition shadow-sm"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-          </svg>
-          Manage Categories
-        </button>
-      </div>
-
-      <!-- Dynamic Category Cards List -->
-      <div id="categoryList" class="space-y-2.5"></div>
-    </section>
-
   </div>
 
   <!-- Floating "+" Action Button (Fixed Bottom Center) -->
@@ -329,7 +314,6 @@
   <div id="addExpenseModal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs">
     <div class="modal-overlay absolute inset-0" data-close-modal="addExpenseModal"></div>
     <div class="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 safe-bottom shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto no-scrollbar">
-      <!-- Handle Bar -->
       <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden"></div>
 
       <div class="flex items-center justify-between mb-4">
@@ -465,7 +449,7 @@
             id="catNameInput"
             type="text"
             maxlength="30"
-            placeholder="Category name (e.g., Coffee, Rent)"
+            placeholder="Category name (e.g., Snacks, Sports)"
             required
             class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 transition"
           />
@@ -553,7 +537,7 @@
           <input id="restoreJsonInput" type="file" accept=".json,application/json" class="hidden" />
         </label>
 
-        <!-- Inline Restore Confirmation Box (no native confirm()) -->
+        <!-- Inline Restore Confirmation Box -->
         <div id="restoreConfirmBox" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
           <div class="text-xs font-bold text-amber-900" id="restoreConfirmTitle">Restore backup?</div>
           <p class="text-[11px] text-amber-800" id="restoreConfirmDetails"></p>
@@ -642,25 +626,82 @@
       // ---------------------------------------------------------
       // APPLICATION STATE
       // ---------------------------------------------------------
-      let state = {
+      const state = {
         categories: [],
         expenses: [],
-        period: 'day',          // 'day' | 'week' | 'month' | 'year'
-        chartType: 'doughnut',  // 'doughnut' | 'bar'
+        period: 'day',            // 'day' | 'week' | 'month' | 'year'
+        chartType: 'doughnut',    // 'doughnut' | 'bar'
         selectedExpenseCatId: null,
         detailCatId: null,
-        detailScope: 'period',  // 'period' | 'all'
+        detailScope: 'period',    // 'period' | 'all'
         formEmoji: EMOJI_OPTIONS[0],
         formColor: COLOR_OPTIONS[0],
-        pendingDeleteCatId: null, // Inline confirmation state for deleting category
-        pendingRestoreData: null, // Validated JSON awaiting user confirmation
+        pendingDeleteCatId: null,
+        pendingRestoreData: null,
       };
 
       let spendingChartInstance = null;
       let toastTimer = null;
 
       // ---------------------------------------------------------
-      // CURRENCY & LOCAL DATE UTILITIES
+      // LOCAL STORAGE PERSISTENCE (WITH AUTOMATIC MIGRATION)
+      // ---------------------------------------------------------
+      function loadData() {
+        try {
+          let rawCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+          if (!rawCats) {
+            const legacyCats = localStorage.getItem(LEGACY_STORAGE_KEYS.CATEGORIES);
+            if (legacyCats) {
+              rawCats = legacyCats;
+              localStorage.setItem(STORAGE_KEYS.CATEGORIES, legacyCats);
+            }
+          }
+          const parsedCats = rawCats ? JSON.parse(rawCats) : null;
+          state.categories = Array.isArray(parsedCats) && parsedCats.length > 0
+            ? parsedCats
+            : DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+        } catch (err) {
+          console.error('Error loading categories:', err);
+          state.categories = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+        }
+
+        try {
+          let rawExps = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+          if (!rawExps) {
+            const legacyExps = localStorage.getItem(LEGACY_STORAGE_KEYS.EXPENSES);
+            if (legacyExps) {
+              rawExps = legacyExps;
+              localStorage.setItem(STORAGE_KEYS.EXPENSES, legacyExps);
+            }
+          }
+          const parsedExps = rawExps ? JSON.parse(rawExps) : null;
+          state.expenses = Array.isArray(parsedExps) ? parsedExps : [];
+        } catch (err) {
+          console.error('Error loading expenses:', err);
+          state.expenses = [];
+        }
+      }
+
+      function saveCategories() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
+        } catch (err) {
+          console.error('Failed to save categories:', err);
+          showToast('Storage error: could not save categories');
+        }
+      }
+
+      function saveExpenses() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(state.expenses));
+        } catch (err) {
+          console.error('Failed to save expenses:', err);
+          showToast('Storage error: could not save expenses');
+        }
+      }
+
+      // ---------------------------------------------------------
+      // CURRENCY, DATE & UI UTILITIES
       // ---------------------------------------------------------
       const inrFormatter = new Intl.NumberFormat('en-IN', {
         maximumFractionDigits: 2,
@@ -671,7 +712,6 @@
         return '₹' + inrFormatter.format(Math.round(num * 100) / 100);
       }
 
-      // Format a Date object into local YYYY-MM-DD (avoids UTC shifting bugs)
       function toLocalDateStr(dateObj) {
         const y = dateObj.getFullYear();
         const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -679,7 +719,6 @@
         return `${y}-${m}-${d}`;
       }
 
-      // Parse local YYYY-MM-DD into a local Date object at midnight
       function parseLocalDateStr(dateStr) {
         const [y, m, d] = dateStr.split('-').map(Number);
         return new Date(y, m - 1, d);
@@ -689,7 +728,6 @@
         return toLocalDateStr(new Date());
       }
 
-      // Returns local Monday 00:00:00 and Sunday 23:59:59 of the current week
       function getCurrentWeekBounds() {
         const now = new Date();
         const dayOfWeek = now.getDay(); // 0 (Sun) - 6 (Sat)
@@ -705,6 +743,7 @@
       }
 
       function isInPeriod(expense, period) {
+        if (!expense || typeof expense.date !== 'string') return false;
         const todayStr = getTodayStr();
         if (period === 'day') {
           return expense.date === todayStr;
@@ -739,11 +778,25 @@
         return div.innerHTML;
       }
 
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMessage');
+        msgEl.textContent = message;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2200);
+      }
+
       // ---------------------------------------------------------
-      // ANIMATION HELPERS
+      // ANIMATED PAGE & CHART SWITCHERS
       // ---------------------------------------------------------
       function switchPeriod(newPeriod) {
-        if (newPeriod === state.period) return;
+        if (!PERIOD_ORDER.includes(newPeriod) || newPeriod === state.period) return;
         const oldIdx = PERIOD_ORDER.indexOf(state.period);
         const newIdx = PERIOD_ORDER.indexOf(newPeriod);
         const direction = newIdx > oldIdx ? 'left' : 'right';
@@ -753,7 +806,7 @@
 
         const pageEl = document.getElementById('pageContent');
         pageEl.classList.remove('page-slide-left', 'page-slide-right');
-        void pageEl.offsetWidth; // Force reflow to restart animation
+        void pageEl.offsetWidth; // Force reflow so animation replays cleanly
         pageEl.classList.add(direction === 'left' ? 'page-slide-left' : 'page-slide-right');
       }
 
@@ -781,17 +834,19 @@
       }
 
       function renderPeriodButtons() {
-        const btns = document.querySelectorAll('.period-btn');
-        btns.forEach((btn) => {
+        // Subtle distinct page tint
+        document.body.classList.remove('bg-theme-day', 'bg-theme-week', 'bg-theme-month', 'bg-theme-year');
+        document.body.classList.add(`bg-theme-${state.period}`);
+
+        // Segmented buttons
+        document.querySelectorAll('.period-btn').forEach((btn) => {
           const isActive = btn.dataset.period === state.period;
-          if (isActive) {
-            btn.className = 'period-btn py-2 text-xs font-bold rounded-xl bg-white text-slate-900 shadow-sm transition-all duration-200';
-          } else {
-            btn.className = 'period-btn py-2 text-xs font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition-all duration-200';
-          }
+          btn.className = isActive
+            ? 'period-btn py-2 text-xs font-bold rounded-xl bg-white text-slate-900 shadow-sm transition-all duration-200'
+            : 'period-btn py-2 text-xs font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition-all duration-200';
         });
 
-        // Update header subtitle
+        // Header date subtitle
         const now = new Date();
         const subtitleEl = document.getElementById('periodSubtitle');
         if (state.period === 'day') {
@@ -846,7 +901,6 @@
       }
 
       function renderChart() {
-        // Update chart type toggle buttons
         document.querySelectorAll('.chart-type-btn').forEach((btn) => {
           const active = btn.dataset.chartType === state.chartType;
           btn.className = active
@@ -855,45 +909,9 @@
         });
 
         const subtitleEl = document.getElementById('chartSubtitle');
-        subtitleEl.textContent = state.chartType === 'doughnut' ? 'By category • Swipe to switch' : 'Over time • Swipe to switch';
-
-      function renderHeroAndStats() {
-        const dayExps = state.expenses.filter((e) => isInPeriod(e, 'day'));
-        const weekExps = state.expenses.filter((e) => isInPeriod(e, 'week'));
-        const monthExps = state.expenses.filter((e) => isInPeriod(e, 'month'));
-
-        const dayTotal = dayExps.reduce((sum, e) => sum + e.amount, 0);
-        const weekTotal = weekExps.reduce((sum, e) => sum + e.amount, 0);
-        const monthTotal = monthExps.reduce((sum, e) => sum + e.amount, 0);
-
-        document.getElementById('statDay').textContent = formatINR(dayTotal);
-        document.getElementById('statWeek').textContent = formatINR(weekTotal);
-        document.getElementById('statMonth').textContent = formatINR(monthTotal);
-
-        const activeExps = state.period === 'day' ? dayExps : state.period === 'week' ? weekExps : monthExps;
-        const activeTotal = state.period === 'day' ? dayTotal : state.period === 'week' ? weekTotal : monthTotal;
-        const labels = {
-          day: "Today's Spending",
-          week: "This Week's Spending",
-          month: "This Month's Spending",
-        };
-
-        document.getElementById('heroLabel').textContent = labels[state.period];
-        document.getElementById('heroTotal').textContent = formatINR(activeTotal);
-        document.getElementById('heroCount').textContent = `${activeExps.length} ${activeExps.length === 1 ? 'entry' : 'entries'}`;
-      }
-
-      function renderChart() {
-        // Update chart type toggle buttons
-        document.querySelectorAll('.chart-type-btn').forEach((btn) => {
-          const active = btn.dataset.chartType === state.chartType;
-          btn.className = active
-            ? 'chart-type-btn px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white text-slate-900 shadow-xs transition'
-            : 'chart-type-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg text-slate-500 hover:text-slate-800 transition';
-        });
-
-        const subtitleEl = document.getElementById('chartSubtitle');
-        subtitleEl.textContent = state.chartType === 'doughnut' ? 'By category' : 'Over time';
+        subtitleEl.textContent = state.chartType === 'doughnut'
+          ? 'By category • Swipe here'
+          : 'Over time • Swipe here';
 
         const filtered = state.expenses.filter((e) => isInPeriod(e, state.period));
         const total = filtered.reduce((sum, e) => sum + e.amount, 0);
@@ -913,6 +931,11 @@
 
         chartContainer.classList.remove('hidden');
         emptyState.classList.add('hidden');
+
+        // Guard if Chart.js failed to load while offline
+        if (typeof Chart === 'undefined') {
+          return;
+        }
 
         const ctx = document.getElementById('spendingChart').getContext('2d');
         if (spendingChartInstance) {
@@ -979,14 +1002,22 @@
           let dataPoints = [];
 
           if (state.period === 'day') {
-            // 6 time-of-day buckets (4-hour blocks)
             labels = ['12a–4a', '4a–8a', '8a–12p', '12p–4p', '4p–8p', '8p–12a'];
             dataPoints = [0, 0, 0, 0, 0, 0];
             filtered.forEach((e) => {
               const hr = e.createdAt ? new Date(e.createdAt).getHours() : 12;
               const bucket = Math.min(5, Math.floor(hr / 4));
+              dataPoints[bucket] += e.amount;
+            });
+          } else if (state.period === 'week') {
+            labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            dataPoints = [0, 0, 0, 0, 0, 0, 0];
+            filtered.forEach((e) => {
+              const d = parseLocalDateStr(e.date);
+              const idx = (d.getDay() + 6) % 7; // Mon=0 .. Sun=6
+              dataPoints[idx] += e.amount;
+            });
           } else if (state.period === 'month') {
-            // Month: daily bars 1..daysInMonth
             const now = new Date();
             const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
             for (let d = 1; d <= daysInMonth; d++) {
@@ -1013,8 +1044,8 @@
 
           const barColors = {
             day: '#0f172a',
-            week: '#1e3a5f',
-            month: '#312e81',
+            week: '#1d4ed8',
+            month: '#4338ca',
             year: '#0f766e',
           };
 
@@ -1137,7 +1168,6 @@
         document.getElementById('expenseDate').value = getTodayStr();
         document.getElementById('amountError').classList.add('hidden');
 
-        // Default to first category if none selected or previous was deleted
         if (!state.categories.some((c) => c.id === state.selectedExpenseCatId)) {
           state.selectedExpenseCatId = state.categories[0]?.id || null;
         }
@@ -1607,7 +1637,6 @@
           try {
             const parsed = JSON.parse(String(reader.result));
 
-            // Validate required structure
             const hasValidCategories = Array.isArray(parsed.categories) && parsed.categories.length > 0 &&
               parsed.categories.every((c) => c && typeof c.id === 'string' && typeof c.name === 'string');
             const hasValidExpenses = Array.isArray(parsed.expenses) &&
@@ -1656,10 +1685,10 @@
       }
 
       // ---------------------------------------------------------
-      // EVENT LISTENERS
+      // EVENT LISTENERS & SWIPE NAVIGATION
       // ---------------------------------------------------------
       function bindEvents() {
-        // Period switcher
+        // Segmented period buttons (Day / Week / Month / Year)
         document.querySelectorAll('.period-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             switchPeriod(btn.dataset.period);
@@ -1673,30 +1702,14 @@
           });
         });
 
-        // Chart type switcher
+        // Chart type toggle buttons (Breakdown / Over Time)
         document.querySelectorAll('.chart-type-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             switchChartType(btn.dataset.chartType);
           });
         });
 
-        // Quick-tap on the 3-stat strip inside hero card
-        document.querySelectorAll('[data-quick-period]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.period = btn.dataset.quickPeriod;
-            renderAll();
-          });
-        });
-
-        // Chart type switcher
-        document.querySelectorAll('.chart-type-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.chartType = btn.dataset.chartType;
-            renderChart();
-          });
-        });
-
-        // Data & Backup modal
+        // Data & Backup modal controls
         document.getElementById('openDataModalBtn').addEventListener('click', openDataModal);
         document.getElementById('backupJsonBtn').addEventListener('click', backupToJSON);
         document.getElementById('restoreJsonInput').addEventListener('change', handleRestoreFileSelect);
@@ -1704,21 +1717,17 @@
         document.getElementById('confirmRestoreBtn').addEventListener('click', confirmRestoreData);
         document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
 
-        // Open Add Expense Modal
+        // Floating "+" Add Expense button & Category Manager button
         document.getElementById('openAddExpenseBtn').addEventListener('click', openAddExpenseModal);
-
-        // Open Category Manager Modal
         document.getElementById('openCategoryManagerBtn').addEventListener('click', openCategoryManager);
 
-        // Close modals on backdrop or close button
+        // Close modals via backdrop or ✕ button
         document.querySelectorAll('[data-close-modal]').forEach((el) => {
           el.addEventListener('click', () => closeModal(el.dataset.closeModal));
         });
 
-        // Add Expense form submit
+        // Add Expense form & category pills
         document.getElementById('addExpenseForm').addEventListener('submit', handleAddExpenseSubmit);
-
-        // Category pill selection in Add Expense modal
         document.getElementById('expenseCategoryPills').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-select-expense-cat]');
           if (!btn) return;
@@ -1726,14 +1735,14 @@
           renderExpenseCategoryPills();
         });
 
-        // Home Page Category Card Click -> Open Detail Drill-down
+        // Home page category card click -> open drill-down modal
         document.getElementById('categoryList').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-open-cat-detail]');
           if (!btn) return;
           openCategoryDetail(btn.dataset.openCatDetail);
         });
 
-        // Detail Modal Scope Toggle
+        // Detail modal scope toggle & expense delete
         document.getElementById('detailScopePeriodBtn').addEventListener('click', () => {
           state.detailScope = 'period';
           renderCategoryDetail();
@@ -1742,15 +1751,13 @@
           state.detailScope = 'all';
           renderCategoryDetail();
         });
-
-        // Delete individual expense inside Detail Modal
         document.getElementById('detailExpenseList').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-delete-expense]');
           if (!btn) return;
           deleteExpense(btn.dataset.deleteExpense);
         });
 
-        // Category Manager Form & Pickers
+        // Category Manager form, pickers, and list actions
         document.getElementById('categoryForm').addEventListener('submit', handleCategoryFormSubmit);
         document.getElementById('cancelEditCatBtn').addEventListener('click', resetCategoryForm);
 
@@ -1768,7 +1775,6 @@
           renderPickers();
         });
 
-        // Category Manager List Actions (Edit, Delete, Inline Confirm)
         document.getElementById('manageCategoryList').addEventListener('click', (e) => {
           const editBtn = e.target.closest('[data-edit-cat]');
           if (editBtn) {
@@ -1804,7 +1810,6 @@
           }
         });
 
-        // Swipe left/right anywhere on the main screen to switch Day / Week / Month
         bindSwipeNavigation();
       }
 
@@ -1825,15 +1830,13 @@
             return;
           }
 
-          // Ignore swipes starting on form fields
           if (e.target.closest('input, select, textarea')) {
             isTrackingSwipe = false;
             return;
           }
 
-          // Swipe inside the Spending Overview card switches Breakdown <-> Over Time
+          // Swipes inside the Spending Overview box toggle Breakdown <-> Over Time
           swipeTarget = e.target.closest('#spendingOverviewCard') ? 'chart' : 'page';
-
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
           isTrackingSwipe = true;
@@ -1846,15 +1849,13 @@
           const dx = e.changedTouches[0].clientX - touchStartX;
           const dy = e.changedTouches[0].clientY - touchStartY;
 
-          // Require a clear horizontal swipe so normal vertical scrolling doesn't trigger it
+          // Require a deliberate horizontal gesture so vertical scrolling stays smooth
           if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
 
           if (swipeTarget === 'chart') {
             if (dx < 0 && state.chartType === 'doughnut') {
-              // Swipe left: Breakdown -> Over Time
               switchChartType('bar');
             } else if (dx > 0 && state.chartType === 'bar') {
-              // Swipe right: Over Time -> Breakdown
               switchChartType('doughnut');
             }
             return;
@@ -1881,7 +1882,7 @@
         bindEvents();
         renderAll();
 
-        // Register minimal service worker so Chrome can install as a standalone app (removes Chrome badge)
+        // Register minimal service worker for standalone PWA installation
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
